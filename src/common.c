@@ -1,13 +1,26 @@
-#include "common.h"
+#include "../include/common.h"
 
 #include <netinet/in.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <inttypes.h>
 #include <string.h>
 
 #include <arpa/inet.h>
 
+void action_setup(struct action *my_action){
+    for(int i=0; i<10; i++)
+        for(int j=0; j<10; j++)
+            my_action->board[i][j] = -1;
+
+    // movimentos começam como 0
+    for(int i=0; i<100; i++) my_action->moves[i] = 0;
+
+    my_action->type = -1;
+}
+
+void logerror(const char* msg){
+    printf("%s\n",msg);
+}
 
 void logexit(const char *msg){
     perror(msg);

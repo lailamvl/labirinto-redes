@@ -1,10 +1,10 @@
-#include "common.h"
+#include "../include/common.h"
+#include "../include/server_actions.h"
 
 #include <asm-generic/socket.h>
 #include <complex.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <string.h>
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -19,10 +19,15 @@ void usage(int argc, char **argv){
 #define BUFSZ 1024
 
 int main(int argc, char **argv){
-    if(argc < 3){
+
+    if(argc < 5){
         usage(argc, argv);
     }
     
+    // le o tabuleiro do input    
+    struct game my_game; 
+    read_board(argv[4], &my_game);
+
     struct sockaddr_storage storage;
     if(server_sockaddr_init(argv[1], argv[2], &storage) != 0){
         usage(argc, argv);
@@ -50,7 +55,7 @@ int main(int argc, char **argv){
     char addrstr[BUFSZ];
     addrtostr(addr, addrstr, BUFSZ);
 
-    printf("bound to to %s\n, waiting connections", addrstr);
+    //printf("bound to to %s\n, waiting connections", addrstr);
 
     while(1){
         struct sockaddr_storage cstorage;
@@ -65,26 +70,25 @@ int main(int argc, char **argv){
 
         char caddrstr[BUFSZ];
         addrtostr(caddr, caddrstr, BUFSZ);
-        printf("[log] connection from %s\n", caddrstr);
-
+        printf("client connected\n");
 
         while(1){
-            char buf[BUFSZ];
-            memset(buf, 0, BUFSZ);
+            
+            // recebe mensagem do cliente 
+            struct action their_action;            
+            size_t count = recv(csock, &their_action, sizeof(their_action), 0);
 
-            size_t count = recv(csock, buf, BUFSZ - 1, 0);
-            if(count == 0){
+            if(their_action.type == EXIT){
+                printf("client disconnected \n");
                 break;
             }
-            printf("[msg] %s, %d bytes : %s\n", caddrstr, (int) count, buf);
 
-            //sprintf(buf,  "remote endpoint: %.1000s\n", caddrstr);
+            struct action my_action; 
+            action_setup(&my_action);
 
-
-            char buf2[BUFSZ];
-            sprintf(buf2, "recebi do client msg = %.100s", buf);
-            count = send(csock, buf2, strlen(buf2) + 1, 0);
-            if(count != strlen(buf2) + 1){
+            server_action(&my_game, &their_action, &my_action);
+            count = send(csock, &my_action, sizeof(my_action), 0);
+            if(count != sizeof(my_action)){
                 logexit("send");
             }
         }
