@@ -78,7 +78,7 @@ int main(int argc, char **argv){
             struct action their_action;            
             size_t count = recv(csock, &their_action, sizeof(their_action), 0);
 
-            if(their_action.type == EXIT){
+            if(their_action.type == EXIT || count != sizeof(their_action)){
                 printf("client disconnected \n");
                 break;
             }
@@ -87,10 +87,8 @@ int main(int argc, char **argv){
             action_setup(&my_action);
 
             server_action(&my_game, &their_action, &my_action);
-            count = send(csock, &my_action, sizeof(my_action), 0);
-            if(count != sizeof(my_action)){
-                logexit("send");
-            }
+            send(csock, &my_action, sizeof(my_action), 0);
+
         }
         close(csock);
     }

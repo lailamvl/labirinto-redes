@@ -5,6 +5,7 @@
 
 #define BUFSZ 1024
 
+// le input
 void read_board(const char *arch_path, struct game *my_game){
     FILE *arch = fopen(arch_path, "r");
 
@@ -72,6 +73,7 @@ void movements(struct game *my_game, int *moves){
 
 } 
 
+// faz update na posição apos se mover
 void update_position(struct game* my_game, int newposi, int newposj){
     if(possible_mov(newposi, newposj, my_game->size) && 
             my_game->board[newposi][newposj] != WALL){
@@ -109,13 +111,15 @@ void dfs(int posi, int posj, struct game *my_game){
     }
 }
 
+// realiza ação conforme tipo do cliente
 void server_action(struct game *my_game, struct action *their_action, struct action *my_action){
     int type = their_action->type;
 
     if(type == START){
         movements(my_game, my_action->moves);
-
         my_action->type = UPDATE;
+
+        printf("starting a new game\n");
     }
 
     else if(type == MOVE){
@@ -124,7 +128,7 @@ void server_action(struct game *my_game, struct action *their_action, struct act
         int mov_type = their_action->moves[0];
 
 
-        if(mov_type == 0) logexit("did not move");
+        if(mov_type == 0) logerror("did not move");
 
         int newposi = posi + mov[mov_type - 1][0];
         int newposj = posj + mov[mov_type - 1][1];

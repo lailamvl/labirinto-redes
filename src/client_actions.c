@@ -160,8 +160,8 @@ void set_move(struct info *my_info, struct action *their_action){
     }
 }
 
+// mostra resposta do servidor
 void client_show(struct info *my_info, struct action *their_action, int type){
-    
 
     if(their_action->type == WIN){
         printf("You escaped!\n");
@@ -170,6 +170,7 @@ void client_show(struct info *my_info, struct action *their_action, int type){
     }
     
     // their type = UPDATE ou RESET
+    // cliente guarda o que mandou anteriormente para servidor em type
     else{
         if(type == RESET){
             my_info->end = 0;
